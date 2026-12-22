@@ -1,12 +1,10 @@
-# RepoMind — Codebase Intelligence Service
+# RepoMind: codebase intelligence for Java repositories
 
 RepoMind ingests a GitHub Java repository and answers questions about it with file/line citations,
 reviews pull requests, and exposes itself as an **MCP server** so AI agents can query codebases.
 
 The interesting part is the backend engineering around the LLM: asynchronous ingestion, AST-aware
 chunking, hybrid retrieval, caching, cost control, provider fallback and measured accuracy.
-
-> All six roadmap phases are complete; see the roadmap and evaluation results below.
 
 **Try it:** [recorded demo](https://ayush0612005.github.io/repomind/), the real web UI replaying responses
 recorded from a running instance (clickable examples, no server needed). For a live instance, one
@@ -243,28 +241,6 @@ two indexed demo repositories and their cached answers, 4 MB), and the models ar
 first start after `-Remove` downloads about 14 GB. `-Remove` saves the database back to the
 snapshot first, so anything indexed or cached during a demo survives. It needs `deploy/.env` (from
 `deploy/.env.example`, with `SITE_ADDRESS=:80` and `HTTP_PORT=8088`).
-
-#### Give the space back to D:
-
-Docker keeps its data in one disk file that grows but never shrinks, so `-Remove` frees space
-inside it, not on the drive. To shrink the file, quit Docker Desktop, then in PowerShell **as
-administrator**:
-
-```powershell
-wsl --shutdown
-diskpart
-```
-
-and in diskpart (the file is under Docker Desktop's *Settings → Resources → Advanced → Disk image
-location*; this machine keeps it on D:):
-
-```text
-select vdisk file="D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx"
-attach vdisk readonly
-compact vdisk
-detach vdisk
-exit
-```
 
 ## Running locally
 
