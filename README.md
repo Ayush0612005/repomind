@@ -280,3 +280,7 @@ Tests use Testcontainers and need a running Docker daemon:
 ```bash
 ./mvnw verify
 ```
+
+## License
+
+[MIT](LICENSE)
