@@ -22,6 +22,9 @@ command starts the whole stack and prints a public link; see [Live demo](#live-d
 
 </details>
 
+**Built with AI assistance (Claude Code).** I used Claude Code heavily for the code, tests and documentation.
+I directed the work, and reviewed and verified the results myself. Behaviour is checked with unit tests, Testcontainers integration tests and a retrieval eval that gates CI.
+
 ## Tech stack
 
 | Area | Choice |
