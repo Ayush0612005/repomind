@@ -23,7 +23,8 @@ command starts the whole stack and prints a public link; see [Live demo](#live-d
 </details>
 
 **Built with AI assistance (Claude Code).** I used Claude Code heavily for the code, tests and documentation.
-I directed the work, and reviewed and verified the results myself. Behaviour is checked with unit tests, Testcontainers integration tests and a retrieval eval that gates CI.
+I directed the work, and reviewed and verified the results myself. Behaviour is checked with 132 tests in CI (54 of
+them on Testcontainers) and a retrieval eval that fails the build when search quality regresses.
 
 ## Tech stack
 
@@ -156,7 +157,8 @@ pipeline (git clone, AST chunking, embedding, Kafka).
 **Retrieval, in CI** (`RetrievalEvalIT`): recall@k and MRR per search mode, published to the CI
 job summary. The build fails if any mode drops below its recorded baseline. CI runs offline with
 a deterministic hashing embedder, so it gates regressions in chunking, indexing, keyword search and
-fusion rather than measuring a real embedding model.
+fusion rather than measuring a real embedding model. The CI scores are therefore lower than the ones
+below: recall@5 is 75.0% hybrid, 62.5% vector and 75.0% keyword.
 
 **End to end, with real models** (`LiveEvalIT`, opt-in): the same retrieval with real embeddings,
 then every question answered by the chat model and checked for citations of the expected code,
@@ -177,6 +179,11 @@ with `nomic-embed-text` and `qwen2.5-coder:7b`
 | Unanswerable questions correctly declined | 8 / 8 |
 | Answerable questions wrongly declined | 0 / 40 |
 | Latency p50 / p95 | 5.0 s / 8.9 s |
+
+The fixture and its questions were written for this project, and 40 questions on 23 files is a small
+sample: one question is 2.5 points, so hybrid's lead over vector-only is a single question. The numbers
+compare the search modes with each other; they do not predict accuracy on a large repository. Claude, the
+primary provider, has no published run yet.
 
 What it surfaced: hybrid search finds the most answers, but fusing keyword results costs some
 ranking precision against vector alone; when retrieval missed the controller, the 7B model invented
@@ -244,6 +251,16 @@ two indexed demo repositories and their cached answers, 4 MB), and the models ar
 first start after `-Remove` downloads about 14 GB. `-Remove` saves the database back to the
 snapshot first, so anything indexed or cached during a demo survives. It needs `deploy/.env` (from
 `deploy/.env.example`, with `SITE_ADDRESS=:80` and `HTTP_PORT=8088`).
+
+## Known limits
+
+- Java only. Other languages in a repository are not indexed.
+- The prompt tells the model to treat retrieved code as data, which lowers the risk of prompt injection from a
+  repository but does not remove it. Reviews are only ever posted as comments.
+- API keys, rate limits and token budgets are off by default (`REPOMIND_LIMITS_ENABLED`), and fail open when Redis is
+  down.
+- The token budget is checked before a model call and charged after it, so concurrent calls can overshoot it.
+- A citation shows which code the model was given and referred to; it does not prove that the sentence is correct.
 
 ## Running locally
 
